@@ -1,4 +1,4 @@
-"""drilldeck — drill game CLI (MVP0 stub; drills arrive MVP2)."""
+"""drilldeck — drill game CLI (MVP2: list + assert against catalog oracles)."""
 
 from algospec import __version__
 

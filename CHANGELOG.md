@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.2.0] — 2026-07-30
+
+### Added
+
+- MVP2: drilldeck assert for two-pointers pilot (5 cases)
+- `drilldeck list` — pilot case ids (same catalog as traceviz)
+- `drilldeck assert <case_id> [flags] -e <expected>` with fixed ASSERT markers
+  (`ASSERT case=` · expected · actual · `ASSERT PASS` / `ASSERT FAIL`)
+- `algospec.drilldeck.compare`: `parse_expected` · `canon` · `equal` (strict bool/int/none)
+- Exit contract: PASS 0 · wrong `-e` FAIL 1 · missing flags/`-e` or unknown case → 2
+- Smoke pin: `OK: algospec-mvp2`
+
 ## [0.1.0] — 2026-07-30
 
 ### Added

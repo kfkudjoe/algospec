@@ -58,13 +58,19 @@ def test_traceviz_show_width_height():
 def test_traceviz_version():
     r = _run("algospec.traceviz", "--version")
     assert r.returncode == 0
-    assert "0.1.0" in r.stdout
+    assert "0.2.0" in r.stdout
 
 
 def test_drilldeck_version():
     r = _run("algospec.drilldeck", "--version")
     assert r.returncode == 0
-    assert "0.1.0" in r.stdout
+    assert "0.2.0" in r.stdout
+
+
+def test_drilldeck_list_contains_pilot():
+    r = _run("algospec.drilldeck", "list")
+    assert r.returncode == 0
+    assert "cat-madp-b2-" in r.stdout
 
 
 def test_trace_pair_sum_markers():

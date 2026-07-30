@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "algospec"
-version = "0.1.0"
+version = "0.2.0"
 description = "Formal process ontology + catalog patterns → CLIs for trace and drill"
 readme = "README.md"
 license = { text = "MIT" }

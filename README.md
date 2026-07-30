@@ -5,11 +5,11 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 | Field | Value |
 |-------|--------|
 | Thesis | Formal process ontology + catalog patterns → CLIs for trace + drill |
-| MVP | **MVP1** — execution traces for two-pointers pilot |
-| Version | **0.1.0** |
-| Pin | `OK: algospec-mvp1` |
+| MVP | **MVP2** — drilldeck assert for two-pointers pilot |
+| Version | **0.2.0** |
+| Pin | `OK: algospec-mvp2` |
 | Catalog | Python package reimplementation (apps depend on it) · pilot **two-pointers** only |
-| CLI primary | **traceviz** (`list` · `show` · `demo` · **`trace`**) · drilldeck stub |
+| CLI primary | **traceviz** (`list` · `show` · `demo` · **`trace`**) · **drilldeck** (`list` · **`assert`**) |
 | Stack | Python ≥3.11 · catalog package dependency · offline · local git only |
 | Dual-write | product → KB **FORBIDDEN** · never ship REF PDFs |
 
@@ -20,22 +20,22 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
   src/algospec/
     catalog/          # Case/Category registry + pilot two-pointers (+ trace_fn)
     traceviz/         # list | show | demo | trace
-    drilldeck/        # MVP0 stub (drills arrive MVP2)
+    drilldeck/        # list | assert (compare oracle vs -e)
   scripts/smoke.sh
   tests/
 ```
 
-## Non-goals (MVP1)
+## Non-goals (MVP2)
 
 - Dual-write product → madp KB
 - Shipping REF PDFs
 - Full 225-case catalog at birth (pilot: 5 two-pointers cases)
-- drilldeck gameplay (arrives MVP2)
+- Interactive drill gameplay / scoring loops (assert-only this pin)
 
 ## Smoke
 
 ```bash
-make smoke           # → OK: algospec-mvp1
+make smoke           # → OK: algospec-mvp2
 # or
 ./scripts/smoke.sh
 ```
@@ -58,10 +58,18 @@ traceviz trace cat-madp-b2-same-direction-read-write-cursors -a 1,2,3,4,5,6 --ke
 traceviz trace cat-madp-b2-partition-swap-two-boundary -a 3,1,4,1,5,9,2,6 --pred even
 traceviz trace cat-madp-b2-sorted-pair-sum-shrink-bounds -a 1,2,4,7,11 -t 10
 
-drilldeck --help
+# MVP2: drilldeck list + assert against oracle (-e expected)
+drilldeck list
+drilldeck assert cat-madp-b2-opposite-ends-predicate-meet -a 1,2,4,7,11 -t 9 -e true
+drilldeck assert cat-madp-b2-sorted-pair-sum-shrink-bounds -a 1,2,4,7,11 -t 10 -e 9
+drilldeck assert cat-madp-b2-same-direction-read-write-cursors -a 1,2,3,4,5,6 --keep even -e 3
+drilldeck assert cat-madp-b2-partition-swap-two-boundary -a 3,1,4,1,5,9,2,6 --pred even -e 3
+drilldeck assert cat-madp-b2-width-height-advance-cheaper-side -H 1,8,6,2,5,4,8,3,7 -e 49
 ```
 
 Trace stdout always includes markers `TRACE case=…`, `result …`, and `TRACE end`.
+
+Assert stdout always includes markers `ASSERT case=…`, `expected …`, `actual …`, and `ASSERT PASS` or `ASSERT FAIL` (exit 0 / 1).
 
 ## Catalog contract
 
