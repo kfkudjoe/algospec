@@ -1,7 +1,7 @@
 """In-memory catalog registry: categories and cases.
 
-Loads B0 then B1 then B2 modules via importlib. Missing modules are soft-skipped
-(ModuleNotFoundError) so foundation lands before category packs.
+Loads B0 then B1 then B2 then B3 modules via importlib. Missing modules are
+soft-skipped (ModuleNotFoundError) so foundation lands before category packs.
 """
 
 from __future__ import annotations
@@ -48,6 +48,20 @@ B2_MODULES = [
     "matrix",
 ]
 
+B3_MODULES = [
+    "recursion_fundamentals",
+    "tree_dfs",
+    "tree_bfs",
+    "graph_dfs_bfs",
+    "backtracking",
+    "topological_sort",
+    "divide_conquer_recurse",
+    "combinatorics_perms",
+    "combinatorics_combs",
+    "combinatorics_subsets",
+    "combinatorics_partitions",
+]
+
 _CATEGORIES: dict[str, Category] = {}
 _CASES: dict[str, Case] = {}
 
@@ -68,6 +82,7 @@ def _load_all() -> None:
     _load_band("b0", B0_MODULES)
     _load_band("b1", B1_MODULES)
     _load_band("b2", B2_MODULES)
+    _load_band("b3", B3_MODULES)
 
 
 _load_all()

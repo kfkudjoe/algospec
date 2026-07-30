@@ -11,7 +11,7 @@ This monorepo is **product** SoT for apps (traceviz, drilldeck). The madp KB und
 - Catalog demos/solvers: pure Python; no `heapq` / `deque` / `bisect` / `itertools` as solvers
 - Stable case ids from the KB (`cat-madp-bN-*`) stay stable
 - No REF PDF shipping
-- Pin stays green: `./scripts/smoke.sh` → `OK: algospec-mvp5` (current)
+- Pin stays green: `./scripts/smoke.sh` → `OK: algospec-mvp6` (current)
 - List CLI kinds (`list_values` / `list_cycle` / `list_n` / `list_lr` / `list_x`) pass
   **value lists** to solvers; modules own `from_list` / `wire_cycle`
 
@@ -35,8 +35,8 @@ SoT pattern: `010-kb-version-control-systems` standards v0-git-workflow · reftr
 |-----|------------------|-----|
 | MVP3 | `feature/mvp3-b2-catalog` | `OK: algospec-mvp3` (landed) |
 | MVP4 | `feature/mvp4-b0-catalog` | `OK: algospec-mvp4` (landed) |
-| MVP5 | `feature/mvp5-b1-catalog` | `OK: algospec-mvp5` (this branch) |
-| MVP6 | `feature/mvp6-b3-catalog` | `OK: algospec-mvp6` |
+| MVP5 | `feature/mvp5-b1-catalog` | `OK: algospec-mvp5` (landed) |
+| MVP6 | `feature/mvp6-b3-catalog` | `OK: algospec-mvp6` (this branch) |
 | MVP7 | `feature/mvp7-b4-catalog` | `OK: algospec-mvp7` |
 
 **Note:** MVP0–MVP3 shipped linear on `main` during local birth; branches `feature/mvp0-birth` … `feature/mvp3-b2-catalog` were **backfilled** as history markers. **MVP4+ must develop on feature branches** before merge.

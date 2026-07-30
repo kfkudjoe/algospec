@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.6.0] — 2026-07-30
+
+### Added
+
+- MVP6: full B3 catalog **11 categories × 5 cases = 55** with `trace_fn` + `demo` each
+- Multi-band registry: B0 then B1 then B2 then B3 → **40 categories · 200 cases** total
+- B3 modules under `catalog/b3/`: `recursion-fundamentals` · `tree-dfs` · `tree-bfs` ·
+  `graph-dfs-bfs` · `backtracking` · `topological-sort` · `divide-conquer-recurse` ·
+  `combinatorics-perms` · `combinatorics-combs` · `combinatorics-subsets` ·
+  `combinatorics-partitions`
+- Smoke: structural 40/200 + B0 5/25 + B1 11/55 + B2 13/65 + B3 11/55 + 11× B3 (trace+assert) samples
+- Pin: `OK: algospec-mvp6`
+
+### Kept
+
+- Full B0 5×25, B1 11×55, and B2 13×65 regression (two-pointers pilot + category samples)
+
 ## [0.5.0] — 2026-07-30
 
 ### Added
