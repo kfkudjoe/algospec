@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.7.0] — 2026-07-30
+
+### Added
+
+- MVP7: full B4 **core** catalog **5 categories × 5 cases = 25** with `trace_fn` + `demo` each
+- Multi-band registry: B0 then B1 then B2 then B3 then B4 → **45 categories · 225 cases** total
+- B4 modules under `catalog/b4/`: `greedy` · `dp` · `graph-opt` · `backtrack-to-dp` · `reduction`
+- Full curriculum floor **B0–B4 core**; **wall-\* categories skipped** (none registered)
+- Smoke: structural 45/225 + B0 5/25 + B1 11/55 + B2 13/65 + B3 11/55 + B4 5/25 + 5× B4 (trace+assert) samples
+- Pin: `OK: algospec-mvp7`
+
+### Kept
+
+- Full B0 5×25, B1 11×55, B2 13×65, and B3 11×55 regression
+
 ## [0.6.0] — 2026-07-30
 
 ### Added
