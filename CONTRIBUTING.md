@@ -26,7 +26,7 @@ source or docs back into private knowledge bases.
 | **When remote exists** | Private remote by slug · land via **private PR** · **never force-push main** · retain `feature/*` after merge |
 | **Commits** | Short imperative subjects |
 | **Tags** | After lead re-smoke ACCEPT: `product-mvpN` **and** `v0.N.0` on the merge tip |
-| **Remote** | Local git only until explicit ship GO · then private GH by slug |
+| **Remote** | Public origin `https://github.com/kfkudjoe/algospec` · private KB never mirrored |
 
 ### Catalog ladder (landed)
 
