@@ -10,7 +10,7 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 | Pin | `OK: algospec-mvp7` |
 | Catalog | Python package reimplementation (apps depend on it) · **45 cats · 225 cases** (B0 5×25 + B1 11×55 + B2 13×65 + B3 11×55 + B4 5×25) · **walls skipped** |
 | CLI primary | **traceviz** (`list` · `show` · `demo` · **`trace`**) · **drilldeck** (`list` · **`assert`**) |
-| Stack | Python ≥3.11 · catalog package dependency · offline · local git only |
+| Stack | Python ≥3.11 · catalog package dependency · offline · public https://github.com/kfkudjoe/algospec |
 | Dual-write | product → private teaching sources **FORBIDDEN** · never ship third-party book PDFs |
 
 ## Layout
@@ -37,7 +37,7 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 - Shipping third-party book PDFs
 - Interactive drill gameplay / scoring loops (assert-only)
 - B4 wall categories (`wall-*`) — **skipped** (not registered)
-- Public GitHub flip without explicit E7b GO (PREP scrub only until then)
+- Private KB dual-write · book PDFs in tree (E7b live · public product only)
 
 ## Smoke
 
