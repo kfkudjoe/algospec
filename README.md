@@ -5,10 +5,10 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 | Field | Value |
 |-------|--------|
 | Thesis | Formal process ontology + catalog patterns → CLIs for trace + drill |
-| MVP | **MVP6** — full B3 catalog 11×55 multi-band with B0–B2 regression |
-| Version | **0.6.0** |
-| Pin | `OK: algospec-mvp6` |
-| Catalog | Python package reimplementation (apps depend on it) · **40 cats · 200 cases** (B0 5×25 + B1 11×55 + B2 13×65 + B3 11×55) |
+| MVP | **MVP7** — full B4 core catalog 5×25 multi-band curriculum floor (B0–B4) |
+| Version | **0.7.0** |
+| Pin | `OK: algospec-mvp7` |
+| Catalog | Python package reimplementation (apps depend on it) · **45 cats · 225 cases** (B0 5×25 + B1 11×55 + B2 13×65 + B3 11×55 + B4 5×25) · **walls skipped** |
 | CLI primary | **traceviz** (`list` · `show` · `demo` · **`trace`**) · **drilldeck** (`list` · **`assert`**) |
 | Stack | Python ≥3.11 · catalog package dependency · offline · local git only |
 | Dual-write | product → KB **FORBIDDEN** · never ship REF PDFs |
@@ -18,11 +18,12 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 ```
 050-product-algospec/
   src/algospec/
-    catalog/          # Case/Category registry + B0 + B1 + B2 + B3 multi-band + cli_kinds
+    catalog/          # Case/Category registry + B0–B4 multi-band + cli_kinds
       b0/             # 5 meta categories × 5 cases
       b1/             # 11 structure categories × 5 cases
       b2/             # 13 pattern categories × 5 cases
       b3/             # 11 recurse/search categories × 5 cases
+      b4/             # 5 core opt categories × 5 cases (walls skipped)
     util/             # listnode · parse · heap helpers (not catalog.util)
     traceviz/         # list | show | demo | trace
     drilldeck/        # list | assert (compare oracle vs -e)
@@ -30,17 +31,17 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
   tests/
 ```
 
-## Non-goals (MVP6)
+## Non-goals (MVP7)
 
 - Dual-write product → madp KB
 - Shipping REF PDFs
 - Interactive drill gameplay / scoring loops (assert-only)
-- B4 band (later MVP)
+- B4 wall categories (`wall-*`) — **skipped** (not registered)
 
 ## Smoke
 
 ```bash
-make smoke           # → OK: algospec-mvp6
+make smoke           # → OK: algospec-mvp7
 # or
 ./scripts/smoke.sh
 ```
@@ -59,7 +60,19 @@ traceviz demo cat-madp-b2-opposite-ends-predicate-meet
 traceviz trace cat-madp-b2-opposite-ends-predicate-meet -a 1,2,4,7,11 -t 9
 drilldeck assert cat-madp-b2-opposite-ends-predicate-meet -a 1,2,4,7,11 -t 9 -e true
 
-# MVP6 B3 samples (one per B3 category)
+# MVP7 B4 core samples (one per B4 category)
+traceviz trace cat-madp-b4-earliest-finish-leaves-max-room --intervals '1,4;3,5;0,6;5,7;3,9;5,9;6,10;8,11;8,12;2,14;12,16'
+drilldeck assert cat-madp-b4-earliest-finish-leaves-max-room --intervals '1,4;3,5;0,6;5,7;3,9;5,9;6,10;8,11;8,12;2,14;12,16' -e 4
+traceviz trace cat-madp-b4-memo-top-down-dict-key -n 3 -k 2
+drilldeck assert cat-madp-b4-memo-top-down-dict-key -n 3 -k 2 -e 3
+traceviz trace cat-madp-b4-mst-kruskal-sort-union-by-size --lists '0,1,1|1,2,2|0,2,3|0,3,4|2,3,5'
+drilldeck assert cat-madp-b4-mst-kruskal-sort-union-by-size --lists '0,1,1|1,2,2|0,2,3|0,3,4|2,3,5' -e 7
+traceviz trace cat-madp-b4-bare-bt-to-memoized-return -n 10
+drilldeck assert cat-madp-b4-bare-bt-to-memoized-return -n 10 -e 55
+traceviz trace cat-madp-b4-instance-encode-decode-pair -a 3,1,4,1,5 -t 9
+drilldeck assert cat-madp-b4-instance-encode-decode-pair -a 3,1,4,1,5 -t 9 -e true
+
+# MVP6 B3 samples (one per B3 category — still green)
 traceviz trace cat-madp-b3-base-case-before-recurse-guard -n 5
 drilldeck assert cat-madp-b3-base-case-before-recurse-guard -n 5 -e 120
 traceviz trace cat-madp-b3-inorder-bst-sorted-emit -a 5,3,7,2,4
@@ -157,7 +170,7 @@ Apps import `algospec.catalog` only:
 - `list_categories()` / `get_category(category_id)`
 - `list_cases(category_id=None)` / `get_case(case_id)`
 - Cases expose `trace_fn` → `(result, list[TraceEvent])` and `input_kind` for CLI wire
-- Multi-band registry loads **B0 then B1 then B2 then B3** via importlib (soft-skip missing modules)
+- Multi-band registry loads **B0 then B1 then B2 then B3 then B4** via importlib (soft-skip missing modules)
 
 **B0 categories (5):** `problem-contract` · `process-machine` · `invariant-progress` · `resource-model` · `select-and-trace`.
 
@@ -166,6 +179,8 @@ Apps import `algospec.catalog` only:
 **B2 categories (13):** `two-pointers` · `sliding-window` · `fast-slow` · `modified-binary-search` · `inplace-ll` · `merge-intervals` · `k-way-merge` · `cyclic-sort` · `knowing-what-to-track` · `bitwise` · `top-k` · `two-heaps` · `matrix`.
 
 **B3 categories (11):** `recursion-fundamentals` · `tree-dfs` · `tree-bfs` · `graph-dfs-bfs` · `backtracking` · `topological-sort` · `divide-conquer-recurse` · `combinatorics-perms` · `combinatorics-combs` · `combinatorics-subsets` · `combinatorics-partitions`.
+
+**B4 core categories (5):** `greedy` · `dp` · `graph-opt` · `backtrack-to-dp` · `reduction`. **Walls skipped** (not registered).
 
 List solvers take **value lists** (and ints); modules wire `Node` heads internally. CLI `list_*` kinds pass Python lists, not nodes.
 

@@ -19,17 +19,19 @@ fi
 source .venv/bin/activate
 python3 -m pip install -e ".[dev]" -q
 
-# Structural: multi-band totals 40 cats / 200 cases; B0 5/25; B1 11/55; B2 13/65; B3 11/55
-python3 -c "from algospec.catalog import list_cases, list_categories; assert len(list_categories())==40; assert len(list_cases())==200"
+# Structural: multi-band totals 45 cats / 225 cases; B0 5/25; B1 11/55; B2 13/65; B3 11/55; B4 5/25
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len(list_categories())==45; assert len(list_cases())==225"
 python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B0'])==5; assert len([c for c in list_cases() if c.band=='B0'])==25"
 python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B1'])==11; assert len([c for c in list_cases() if c.band=='B1'])==55"
 python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B2'])==13; assert len([c for c in list_cases() if c.band=='B2'])==65"
 python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B3'])==11; assert len([c for c in list_cases() if c.band=='B3'])==55"
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B4'])==5; assert len([c for c in list_cases() if c.band=='B4'])==25"
 python3 -c "from algospec.catalog import list_cases; assert len(list_cases('two-pointers'))==5"
 python3 -m algospec.traceviz list | grep -q cat-madp-b2-
 python3 -m algospec.traceviz list | grep -q cat-madp-b0-
 python3 -m algospec.traceviz list | grep -q cat-madp-b1-
 python3 -m algospec.traceviz list | grep -q cat-madp-b3-
+python3 -m algospec.traceviz list | grep -q cat-madp-b4-
 python3 -m algospec.traceviz show cat-madp-b2-width-height-advance-cheaper-side | grep -q .
 python3 -m algospec.drilldeck --help
 
@@ -276,6 +278,33 @@ python3 -m algospec.traceviz trace cat-madp-b3-partition-count-only-no-list \
 python3 -m algospec.drilldeck assert cat-madp-b3-partition-count-only-no-list \
   -n 4 -e 5 | grep -q 'ASSERT PASS'
 
+# MVP7: 5 B4 core pairs (trace TRACE end + assert ASSERT PASS) — one per B4 category
+# greedy earliest-finish
+python3 -m algospec.traceviz trace cat-madp-b4-earliest-finish-leaves-max-room \
+  --intervals '1,4;3,5;0,6;5,7;3,9;5,9;6,10;8,11;8,12;2,14;12,16' | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b4-earliest-finish-leaves-max-room \
+  --intervals '1,4;3,5;0,6;5,7;3,9;5,9;6,10;8,11;8,12;2,14;12,16' -e 4 | grep -q 'ASSERT PASS'
+# dp unique paths
+python3 -m algospec.traceviz trace cat-madp-b4-memo-top-down-dict-key \
+  -n 3 -k 2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b4-memo-top-down-dict-key \
+  -n 3 -k 2 -e 3 | grep -q 'ASSERT PASS'
+# graph-opt kruskal
+python3 -m algospec.traceviz trace cat-madp-b4-mst-kruskal-sort-union-by-size \
+  --lists '0,1,1|1,2,2|0,2,3|0,3,4|2,3,5' | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b4-mst-kruskal-sort-union-by-size \
+  --lists '0,1,1|1,2,2|0,2,3|0,3,4|2,3,5' -e 7 | grep -q 'ASSERT PASS'
+# backtrack-to-dp fib
+python3 -m algospec.traceviz trace cat-madp-b4-bare-bt-to-memoized-return \
+  -n 10 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b4-bare-bt-to-memoized-return \
+  -n 10 -e 55 | grep -q 'ASSERT PASS'
+# reduction pair sum
+python3 -m algospec.traceviz trace cat-madp-b4-instance-encode-decode-pair \
+  -a 3,1,4,1,5 -t 9 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b4-instance-encode-decode-pair \
+  -a 3,1,4,1,5 -t 9 -e true | grep -q 'ASSERT PASS'
+
 python3 -m pytest tests/ -q
 
-echo "OK: algospec-mvp6"
+echo "OK: algospec-mvp7"
