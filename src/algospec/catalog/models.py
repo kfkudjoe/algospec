@@ -28,6 +28,7 @@ class Case:
     title: str
     problem: str
     steps: list[str]
+    input_kind: str
     demo: Callable[..., Any] | None = None
     # Returns (algorithm_result, ordered events). Must match solver on same inputs.
     trace_fn: Callable[..., tuple[Any, list[TraceEvent]]] | None = None

@@ -1,34 +1,19 @@
 """traceviz CLI: list | show <case_id> | demo <case_id> | trace [case_id] | --version.
 
-Depends only on algospec.catalog (+ local render).
+Depends only on algospec.catalog (+ cli_kinds + local render).
 """
 
 from __future__ import annotations
 
 import argparse
-import re
 import sys
-from typing import Any
 
 from algospec import __version__
 from algospec.catalog import get_case, list_cases
+from algospec.catalog.cli_kinds import add_kind_flags, build_call
 from algospec.traceviz.render import render_trace
 
 DEFAULT_TRACE_CASE = "cat-madp-b2-opposite-ends-predicate-meet"
-
-_KEEP_CHOICES = ("even", "odd", "nonzero", "positive")
-_PRED_CHOICES = ("even", "odd", "nonzero", "positive")
-
-
-def parse_int_list(raw: str) -> list[int]:
-    """Parse comma and/or whitespace separated integers."""
-    parts = [p for p in re.split(r"[\s,]+", raw.strip()) if p]
-    if not parts:
-        raise ValueError("empty integer list")
-    try:
-        return [int(p) for p in parts]
-    except ValueError as exc:
-        raise ValueError(f"invalid integer list: {raw!r}") from exc
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -58,42 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_TRACE_CASE,
         help=f"Stable case id (default: {DEFAULT_TRACE_CASE})",
     )
-    p_trace.add_argument(
-        "-a",
-        "--array",
-        dest="array",
-        default=None,
-        help="Integer array (comma and/or whitespace separated)",
-    )
-    p_trace.add_argument(
-        "-H",
-        "--heights",
-        dest="heights",
-        default=None,
-        help="Heights array for width-height cases (alias for -a; preferred if both set)",
-    )
-    p_trace.add_argument(
-        "-t",
-        "--target",
-        dest="target",
-        type=int,
-        default=None,
-        help="Target sum for opposite-ends / sorted-pair cases",
-    )
-    p_trace.add_argument(
-        "--keep",
-        dest="keep",
-        choices=_KEEP_CHOICES,
-        default=None,
-        help="Keep predicate name for same-direction compact",
-    )
-    p_trace.add_argument(
-        "--pred",
-        dest="pred",
-        choices=_PRED_CHOICES,
-        default=None,
-        help="Partition predicate name",
-    )
+    add_kind_flags(p_trace)
 
     return parser
 
@@ -140,41 +90,6 @@ def cmd_demo(case_id: str) -> int:
     return 0
 
 
-def _case_kind(case_id: str) -> str:
-    """Map case id to required-input family."""
-    if "width-height" in case_id:
-        return "width-height"
-    if "same-direction" in case_id:
-        return "same-direction"
-    if "partition" in case_id:
-        return "partition"
-    if "opposite-ends" in case_id or "sorted-pair" in case_id:
-        return "pair-sum"
-    # Unknown shape — treat as pair-sum default for prompt hints.
-    return "pair-sum"
-
-
-def _require(
-    name: str,
-    value: Any,
-    prompt: str,
-    *,
-    transform=None,
-) -> Any:
-    """Return value or prompt (TTY) / exit 2 (non-TTY) when missing."""
-    if value is not None and value != "":
-        return transform(value) if transform else value
-    if sys.stdin.isatty():
-        raw = input(prompt)
-        try:
-            return transform(raw) if transform else raw
-        except ValueError as exc:
-            print(str(exc), file=sys.stderr)
-            raise SystemExit(1) from exc
-    print(f"missing required argument: {name}", file=sys.stderr)
-    raise SystemExit(2)
-
-
 def cmd_trace(args: argparse.Namespace) -> int:
     case_id = args.case_id
     try:
@@ -186,84 +101,22 @@ def cmd_trace(args: argparse.Namespace) -> int:
         print(f"no trace_fn for {case_id}", file=sys.stderr)
         return 1
 
-    kind = _case_kind(case_id)
     try:
-        if kind == "width-height":
-            raw_h = args.heights if args.heights is not None else args.array
-            heights = _require(
-                "-H/--heights (or -a/--array)",
-                raw_h,
-                "heights (comma/space ints): ",
-                transform=parse_int_list,
-            )
-            result, events = case.trace_fn(heights)
-            input_line = f"h={heights}"
-        elif kind == "same-direction":
-            arr = _require(
-                "-a/--array",
-                args.array,
-                "array (comma/space ints): ",
-                transform=parse_int_list,
-            )
-            keep = _require(
-                "--keep",
-                args.keep,
-                f"keep {{{','.join(_KEEP_CHOICES)}}}: ",
-            )
-            if keep not in _KEEP_CHOICES:
-                print(
-                    f"invalid --keep {keep!r}; choose one of {list(_KEEP_CHOICES)}",
-                    file=sys.stderr,
-                )
-                return 1
-            result, events = case.trace_fn(arr, keep)
-            input_line = f"a={arr} keep={keep}"
-        elif kind == "partition":
-            arr = _require(
-                "-a/--array",
-                args.array,
-                "array (comma/space ints): ",
-                transform=parse_int_list,
-            )
-            pred = _require(
-                "--pred",
-                args.pred,
-                f"pred {{{','.join(_PRED_CHOICES)}}}: ",
-            )
-            if pred not in _PRED_CHOICES:
-                print(
-                    f"invalid --pred {pred!r}; choose one of {list(_PRED_CHOICES)}",
-                    file=sys.stderr,
-                )
-                return 1
-            result, events = case.trace_fn(arr, pred)
-            input_line = f"a={arr} pred={pred}"
-        else:
-            # pair-sum: opposite-ends / sorted-pair
-            arr = _require(
-                "-a/--array",
-                args.array,
-                "array (comma/space ints): ",
-                transform=parse_int_list,
-            )
-            target = _require(
-                "-t/--target",
-                args.target,
-                "target (int): ",
-                transform=lambda s: int(s) if not isinstance(s, int) else s,
-            )
-            result, events = case.trace_fn(arr, target)
-            input_line = f"a={arr} target={target}"
-    except SystemExit:
-        raise
+        built = build_call(case.input_kind, args, interactive=True)
+        result, events = case.trace_fn(*built.args)
     except ValueError as exc:
-        print(str(exc), file=sys.stderr)
+        msg = str(exc)
+        print(msg, file=sys.stderr)
+        if msg.startswith("missing required argument"):
+            return 2
         return 1
     except Exception as exc:  # noqa: BLE001 — surface stepper failures cleanly
         print(str(exc), file=sys.stderr)
         return 1
 
-    sys.stdout.write(render_trace(case_id, input_line, result, events))
+    sys.stdout.write(
+        render_trace(case_id, built.input_line, result, events)
+    )
     return 0
 
 

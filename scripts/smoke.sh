@@ -19,6 +19,8 @@ fi
 source .venv/bin/activate
 python3 -m pip install -e ".[dev]" -q
 
+# Structural: B2 band 13 categories / 65 cases
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len(list_categories())==13; assert len(list_cases())==65"
 python3 -c "from algospec.catalog import list_cases; assert len(list_cases('two-pointers'))==5"
 python3 -m algospec.traceviz list | grep -q cat-madp-b2-
 python3 -m algospec.traceviz show cat-madp-b2-width-height-advance-cheaper-side | grep -q .
@@ -34,7 +36,7 @@ python3 -m algospec.traceviz trace cat-madp-b2-width-height-advance-cheaper-side
 python3 -m algospec.traceviz trace cat-madp-b2-width-height-advance-cheaper-side \
   -H 1,8,6,2,5,4,8,3,7 | grep -q 'result'
 
-# all 5 fixed-flag traces
+# all 5 fixed-flag traces (MVP1/MVP2 two-pointers)
 python3 -m algospec.traceviz trace cat-madp-b2-opposite-ends-predicate-meet \
   -a 1,2,4,7,11 -t 9 | grep -q 'TRACE end'
 python3 -m algospec.traceviz trace cat-madp-b2-sorted-pair-sum-shrink-bounds \
@@ -59,6 +61,73 @@ python3 -m algospec.drilldeck assert cat-madp-b2-partition-swap-two-boundary \
 python3 -m algospec.drilldeck assert cat-madp-b2-width-height-advance-cheaper-side \
   -H 1,8,6,2,5,4,8,3,7 -e 49 | grep -q 'ASSERT PASS'
 
+# MVP3: 13×(trace + assert) samples — one solid fixture per B2 category
+# two-pointers
+python3 -m algospec.traceviz trace cat-madp-b2-opposite-ends-predicate-meet \
+  -a 1,2,4,7,11 -t 9 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-opposite-ends-predicate-meet \
+  -a 1,2,4,7,11 -t 9 -e true | grep -q 'ASSERT PASS'
+# sliding-window
+python3 -m algospec.traceviz trace cat-madp-b2-at-most-k-kind-freq-shrink \
+  -a 1,2,1,2,3 -k 2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-at-most-k-kind-freq-shrink \
+  -a 1,2,1,2,3 -k 2 -e 4 | grep -q 'ASSERT PASS'
+# fast-slow
+python3 -m algospec.traceviz trace cat-madp-b2-cycle-detect-meet-or-null \
+  -a 1,2,3 --cycle-at -1 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-cycle-detect-meet-or-null \
+  -a 1,2,3 --cycle-at -1 -e false | grep -q 'ASSERT PASS'
+# modified-binary-search
+python3 -m algospec.traceviz trace cat-madp-b2-half-open-lo-hi-invariant-pin \
+  -a 1,3,5,7,9 -t 7 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-half-open-lo-hi-invariant-pin \
+  -a 1,3,5,7,9 -t 7 -e 3 | grep -q 'ASSERT PASS'
+# inplace-ll
+python3 -m algospec.traceviz trace cat-madp-b2-reverse-singly-three-ptr-segment \
+  -a 1,2,3,4,5 --left 2 --right 4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-reverse-singly-three-ptr-segment \
+  -a 1,2,3,4,5 --left 2 --right 4 -e '[1, 4, 3, 2, 5]' | grep -q 'ASSERT PASS'
+# merge-intervals
+python3 -m algospec.traceviz trace cat-madp-b2-sort-key-then-linear-overlap-merge \
+  --intervals '1,3;2,6;8,10' | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-sort-key-then-linear-overlap-merge \
+  --intervals '1,3;2,6;8,10' -e '[[1, 6], [8, 10]]' | grep -q 'ASSERT PASS'
+# k-way-merge
+python3 -m algospec.traceviz trace cat-madp-b2-handroll-minheap-stream-heads \
+  --lists '1,4,5|1,3,4|2,6' | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-handroll-minheap-stream-heads \
+  --lists '1,4,5|1,3,4|2,6' -e '[1, 1, 2, 3, 4, 4, 5, 6]' | grep -q 'ASSERT PASS'
+# cyclic-sort
+python3 -m algospec.traceviz trace cat-madp-b2-swap-until-index-equals-value \
+  -a 3,1,5,4,2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-swap-until-index-equals-value \
+  -a 3,1,5,4,2 -e '[1, 2, 3, 4, 5]' | grep -q 'ASSERT PASS'
+# knowing-what-to-track
+python3 -m algospec.traceviz trace cat-madp-b2-first-last-seen-index-map \
+  -a 1,2,1,2,3 -x 1 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-first-last-seen-index-map \
+  -a 1,2,1,2,3 -x 1 -e 3 | grep -q 'ASSERT PASS'
+# bitwise
+python3 -m algospec.traceviz trace cat-madp-b2-xor-cancel-pair-scan \
+  -a 2,3,2,4,4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-xor-cancel-pair-scan \
+  -a 2,3,2,4,4 -e 3 | grep -q 'ASSERT PASS'
+# top-k
+python3 -m algospec.traceviz trace cat-madp-b2-handroll-minheap-bounded-k \
+  -a 3,1,5,12,2,11 -k 3 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-handroll-minheap-bounded-k \
+  -a 3,1,5,12,2,11 -k 3 -e '[5, 11, 12]' | grep -q 'ASSERT PASS'
+# two-heaps
+python3 -m algospec.traceviz trace cat-madp-b2-maxheap-minheap-median-pair \
+  -a 1,2,3 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-maxheap-minheap-median-pair \
+  -a 1,2,3 -e 2 | grep -q 'ASSERT PASS'
+# matrix
+python3 -m algospec.traceviz trace cat-madp-b2-spiral-layer-bounds-contract \
+  -m '1,2,3;4,5,6;7,8,9' | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b2-spiral-layer-bounds-contract \
+  -m '1,2,3;4,5,6;7,8,9' -e '[1, 2, 3, 6, 9, 8, 7, 4, 5]' | grep -q 'ASSERT PASS'
+
 python3 -m pytest tests/ -q
 
-echo "OK: algospec-mvp2"
+echo "OK: algospec-mvp3"

@@ -1,15 +1,48 @@
-"""In-memory catalog registry: categories and cases."""
+"""In-memory catalog registry: categories and cases.
+
+Loads B2 modules via importlib. Missing modules are soft-skipped
+(ModuleNotFoundError) so foundation lands before category packs.
+"""
 
 from __future__ import annotations
 
-from algospec.catalog.models import Case, Category
-from algospec.catalog.pilot.two_pointers import CASES as _PILOT_CASES
-from algospec.catalog.pilot.two_pointers import CATEGORY as _PILOT_CATEGORY
+import importlib
 
-_CATEGORIES: dict[str, Category] = {
-    _PILOT_CATEGORY.category_id: _PILOT_CATEGORY,
-}
-_CASES: dict[str, Case] = {c.id: c for c in _PILOT_CASES}
+from algospec.catalog.models import Case, Category
+
+B2_MODULES = [
+    "two_pointers",
+    "sliding_window",
+    "fast_slow",
+    "modified_binary_search",
+    "inplace_ll",
+    "merge_intervals",
+    "k_way_merge",
+    "cyclic_sort",
+    "knowing_what_to_track",
+    "bitwise",
+    "top_k",
+    "two_heaps",
+    "matrix",
+]
+
+_CATEGORIES: dict[str, Category] = {}
+_CASES: dict[str, Case] = {}
+
+
+def _load_b2() -> None:
+    for name in B2_MODULES:
+        try:
+            mod = importlib.import_module(f"algospec.catalog.b2.{name}")
+        except ModuleNotFoundError:
+            continue
+        cat: Category = mod.CATEGORY
+        _CATEGORIES[cat.category_id] = cat
+        for c in mod.CASES:
+            _CASES[c.id] = c
+
+
+_load_b2()
 
 
 def list_categories() -> list[Category]:

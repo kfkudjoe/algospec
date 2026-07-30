@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.3.0] — 2026-07-30
+
+### Added
+
+- MVP3: full B2 catalog **13 categories × 5 cases = 65** with `trace_fn` + `demo` each
+- Shared `catalog/cli_kinds.py` input-kind registry for traceviz + drilldeck
+- `util/` package: `listnode` · `parse` · hand-roll `heap` (not under catalog)
+- Smoke: structural 13/65 + 13×(trace+assert) samples
+- Pin: `OK: algospec-mvp3`
+
+### Fixed
+
+- `list_*` CLI builders pass Python value lists (and ints), not pre-wired `Node` heads;
+  fast-slow / inplace-ll modules wire lists internally
+
 ## [0.2.0] — 2026-07-30
 
 ### Added

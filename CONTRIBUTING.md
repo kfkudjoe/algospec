@@ -8,10 +8,12 @@ This monorepo is **product** SoT for apps (traceviz, drilldeck). The madp KB und
 ## Rules
 
 - Python only for MVP0+
-- Catalog demos: pure Python; no `heapq` / `deque` / `bisect` / `itertools` as solvers
+- Catalog demos/solvers: pure Python; no `heapq` / `deque` / `bisect` / `itertools` as solvers
 - Stable case ids from the KB pilot (`cat-madp-b2-*`) stay stable
 - No REF PDF shipping; no GitHub remote required for local work
-- Pin stays green: `./scripts/smoke.sh` → `OK: algospec-mvp2`
+- Pin stays green: `./scripts/smoke.sh` → `OK: algospec-mvp3`
+- List CLI kinds (`list_values` / `list_cycle` / `list_n` / `list_lr` / `list_x`) pass
+  **value lists** to solvers; modules own `from_list` / `wire_cycle`
 
 ## Workflow
 
@@ -26,6 +28,7 @@ make test
 
 | Path | Owns |
 |------|------|
-| `src/algospec/catalog/` | Case/Category registry + pilot reimplementations |
+| `src/algospec/catalog/` | Case/Category registry + B2 reimplementations + cli_kinds |
+| `src/algospec/util/` | listnode · parse · heap helpers |
 | `src/algospec/traceviz/` | Trace / list / show / demo CLI |
 | `src/algospec/drilldeck/` | Drill CLI: list · assert (compare vs oracle) |
