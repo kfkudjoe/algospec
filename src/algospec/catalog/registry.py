@@ -1,6 +1,6 @@
 """In-memory catalog registry: categories and cases.
 
-Loads B0 then B2 modules via importlib. Missing modules are soft-skipped
+Loads B0 then B1 then B2 modules via importlib. Missing modules are soft-skipped
 (ModuleNotFoundError) so foundation lands before category packs.
 """
 
@@ -16,6 +16,20 @@ B0_MODULES = [
     "invariant_progress",
     "resource_model",
     "select_and_trace",
+]
+
+B1_MODULES = [
+    "array_string_adt",
+    "linked_list",
+    "stack_queue",
+    "hashmap_set",
+    "tree_struct",
+    "heap_pq",
+    "graph_struct",
+    "trie_struct",
+    "union_find_struct",
+    "matrix_as_grid",
+    "custom_ds",
 ]
 
 B2_MODULES = [
@@ -52,6 +66,7 @@ def _load_band(band: str, modules: list[str]) -> None:
 
 def _load_all() -> None:
     _load_band("b0", B0_MODULES)
+    _load_band("b1", B1_MODULES)
     _load_band("b2", B2_MODULES)
 
 
