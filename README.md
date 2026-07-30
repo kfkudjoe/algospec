@@ -5,10 +5,10 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 | Field | Value |
 |-------|--------|
 | Thesis | Formal process ontology + catalog patterns → CLIs for trace + drill |
-| MVP | **MVP3** — full B2 catalog 13×5 with trace + assert |
-| Version | **0.3.0** |
-| Pin | `OK: algospec-mvp3` |
-| Catalog | Python package reimplementation (apps depend on it) · **13 B2 categories · 65 cases** |
+| MVP | **MVP4** — full B0 catalog 5×5 multi-band with B2 regression |
+| Version | **0.4.0** |
+| Pin | `OK: algospec-mvp4` |
+| Catalog | Python package reimplementation (apps depend on it) · **18 cats · 90 cases** (B0 5×25 + B2 13×65) |
 | CLI primary | **traceviz** (`list` · `show` · `demo` · **`trace`**) · **drilldeck** (`list` · **`assert`**) |
 | Stack | Python ≥3.11 · catalog package dependency · offline · local git only |
 | Dual-write | product → KB **FORBIDDEN** · never ship REF PDFs |
@@ -18,7 +18,9 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 ```
 050-product-algospec/
   src/algospec/
-    catalog/          # Case/Category registry + B2 band (13×5) + cli_kinds
+    catalog/          # Case/Category registry + B0 + B2 multi-band + cli_kinds
+      b0/             # 5 meta categories × 5 cases
+      b2/             # 13 pattern categories × 5 cases
     util/             # listnode · parse · heap helpers (not catalog.util)
     traceviz/         # list | show | demo | trace
     drilldeck/        # list | assert (compare oracle vs -e)
@@ -26,17 +28,17 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
   tests/
 ```
 
-## Non-goals (MVP3)
+## Non-goals (MVP4)
 
 - Dual-write product → madp KB
 - Shipping REF PDFs
 - Interactive drill gameplay / scoring loops (assert-only)
-- Full multi-band catalog beyond B2
+- B1 / B3 / B4 bands (later MVPs)
 
 ## Smoke
 
 ```bash
-make smoke           # → OK: algospec-mvp3
+make smoke           # → OK: algospec-mvp4
 # or
 ./scripts/smoke.sh
 ```
@@ -55,7 +57,19 @@ traceviz demo cat-madp-b2-opposite-ends-predicate-meet
 traceviz trace cat-madp-b2-opposite-ends-predicate-meet -a 1,2,4,7,11 -t 9
 drilldeck assert cat-madp-b2-opposite-ends-predicate-meet -a 1,2,4,7,11 -t 9 -e true
 
-# MVP3 samples (one per B2 category)
+# MVP4 B0 samples (one per B0 category)
+traceviz trace cat-madp-b0-empty-domain-refuse -a 3,1,4,1,5
+drilldeck assert cat-madp-b0-empty-domain-refuse -a 3,1,4,1,5 -e 5
+traceviz trace cat-madp-b0-phase-shell-linear-scan -a 1,2,3,4
+drilldeck assert cat-madp-b0-phase-shell-linear-scan -a 1,2,3,4 -e 10
+traceviz trace cat-madp-b0-prefix-max-invariant -a 2,5,1,8,4
+drilldeck assert cat-madp-b0-prefix-max-invariant -a 2,5,1,8,4 -e '[2, 5, 5, 8, 8]'
+traceviz trace cat-madp-b0-worst-case-honesty -n 5
+drilldeck assert cat-madp-b0-worst-case-honesty -n 5 -e 5
+traceviz trace cat-madp-b0-wrong-family-detect -a 1,3,2
+drilldeck assert cat-madp-b0-wrong-family-detect -a 1,3,2 -e linear-scan
+
+# MVP3 B2 samples (one per B2 category — still green)
 traceviz trace cat-madp-b2-at-most-k-kind-freq-shrink -a 1,2,1,2,3 -k 2
 drilldeck assert cat-madp-b2-at-most-k-kind-freq-shrink -a 1,2,1,2,3 -k 2 -e 4
 traceviz trace cat-madp-b2-cycle-detect-meet-or-null -a 1,2,3 --cycle-at -1
@@ -93,7 +107,12 @@ Apps import `algospec.catalog` only:
 - `list_categories()` / `get_category(category_id)`
 - `list_cases(category_id=None)` / `get_case(case_id)`
 - Cases expose `trace_fn` → `(result, list[TraceEvent])` and `input_kind` for CLI wire
+- Multi-band registry loads **B0 then B2** via importlib (soft-skip missing modules)
 
-B2 categories (13): `two-pointers` · `sliding-window` · `fast-slow` · `modified-binary-search` · `inplace-ll` · `merge-intervals` · `k-way-merge` · `cyclic-sort` · `knowing-what-to-track` · `bitwise` · `top-k` · `two-heaps` · `matrix`.
+**B0 categories (5):** `problem-contract` · `process-machine` · `invariant-progress` · `resource-model` · `select-and-trace`.
+
+**B2 categories (13):** `two-pointers` · `sliding-window` · `fast-slow` · `modified-binary-search` · `inplace-ll` · `merge-intervals` · `k-way-merge` · `cyclic-sort` · `knowing-what-to-track` · `bitwise` · `top-k` · `two-heaps` · `matrix`.
 
 List solvers take **value lists** (and ints); modules wire `Node` heads internally. CLI `list_*` kinds pass Python lists, not nodes.
+
+B0 adds CLI kinds `string_only` (`-s`) and `string_list` (`--tokens`). Bare string tokens (e.g. `linear-scan`) are valid assert expected values.

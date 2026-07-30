@@ -424,6 +424,35 @@ def _build_lists(ns: argparse.Namespace, *, interactive: bool) -> BuiltCall:
     return BuiltCall((streams,), f"lists={streams}")
 
 
+def _build_string_only(ns: argparse.Namespace, *, interactive: bool) -> BuiltCall:
+    s = _require(
+        "-s/--string",
+        getattr(ns, "string", None),
+        interactive=interactive,
+        prompt="string: ",
+        empty_is_missing=True,
+    )
+    s = str(s)
+    return BuiltCall((s,), f"string={s}")
+
+
+def _parse_tokens(raw: Any) -> list[str]:
+    """Comma-separated raw tokens; strip each piece."""
+    parts = str(raw).split(",")
+    return [p.strip() for p in parts]
+
+
+def _build_string_list(ns: argparse.Namespace, *, interactive: bool) -> BuiltCall:
+    tokens = _require(
+        "--tokens",
+        getattr(ns, "tokens", None),
+        interactive=interactive,
+        prompt="tokens (comma-separated): ",
+        transform=_parse_tokens,
+    )
+    return BuiltCall((tokens,), f"tokens={tokens}")
+
+
 # ---------------------------------------------------------------------------
 # Registry
 # ---------------------------------------------------------------------------
@@ -463,6 +492,8 @@ KIND_SPECS: dict[str, Callable[[argparse.Namespace, bool], BuiltCall]] = {
     "matrix": _wrap(_build_matrix),
     "matrix_t": _wrap(_build_matrix_t),
     "lists": _wrap(_build_lists),
+    "string_only": _wrap(_build_string_only),
+    "string_list": _wrap(_build_string_list),
 }
 
 
@@ -602,4 +633,17 @@ def add_kind_flags(parser: argparse.ArgumentParser) -> None:
         type=int,
         default=None,
         help="Right index (list_lr)",
+    )
+    parser.add_argument(
+        "-s",
+        "--string",
+        dest="string",
+        default=None,
+        help="Single string input (string_only kind)",
+    )
+    parser.add_argument(
+        "--tokens",
+        dest="tokens",
+        default=None,
+        help="Comma-separated string tokens (string_list kind)",
     )

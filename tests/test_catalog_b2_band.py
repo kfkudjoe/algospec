@@ -1,4 +1,7 @@
-"""B2 band structural tests: 13 categories · 65 cases · demos · kinds."""
+"""B2 band structural tests: 13 categories · 65 cases · demos · kinds.
+
+Counts filter band=='B2' so multi-band totals (B0+B2) do not break MVP3 asserts.
+"""
 
 from __future__ import annotations
 
@@ -21,18 +24,26 @@ TWO_POINTERS_IDS = {
 }
 
 
+def _b2_categories():
+    return [c for c in list_categories() if c.band == "B2"]
+
+
+def _b2_cases():
+    return [c for c in list_cases() if c.band == "B2"]
+
+
 def test_list_categories_count_13():
-    cats = list_categories()
+    cats = _b2_categories()
     assert len(cats) == 13
 
 
 def test_list_cases_count_65():
-    cases = list_cases()
+    cases = _b2_cases()
     assert len(cases) == 65
 
 
 def test_every_case_has_demo_trace_fn_and_known_kind():
-    for case in list_cases():
+    for case in _b2_cases():
         assert case.demo is not None, f"{case.id}: missing demo"
         assert case.trace_fn is not None, f"{case.id}: missing trace_fn"
         assert case.input_kind in KIND_SPECS, (
@@ -41,7 +52,7 @@ def test_every_case_has_demo_trace_fn_and_known_kind():
 
 
 def test_every_case_demo_runs():
-    for case in list_cases():
+    for case in _b2_cases():
         result = case.demo()
         assert result is not None or result is False or result == 0 or result == []
 

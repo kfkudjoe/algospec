@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.4.0] — 2026-07-30
+
+### Added
+
+- MVP4: full B0 catalog **5 categories × 5 cases = 25** with `trace_fn` + `demo` each
+- Multi-band registry: B0 then B2 → **18 categories · 90 cases** total
+- B0 modules: `problem-contract` · `process-machine` · `invariant-progress` ·
+  `resource-model` · `select-and-trace` under `catalog/b0/`
+- CLI kinds: `string_only` (`-s`) · `string_list` (`--tokens`)
+- `drilldeck.compare`: bare string expected tokens (e.g. `linear-scan`)
+- Smoke: structural 18/90 + B2 13/65 + B0 5/25 + 5× B0 (trace+assert) samples
+- Pin: `OK: algospec-mvp4`
+
+### Kept
+
+- Full B2 13×65 regression (two-pointers pilot + 13 category samples)
+
 ## [0.3.0] — 2026-07-30
 
 ### Added
