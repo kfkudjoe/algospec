@@ -11,7 +11,7 @@ This monorepo is **product** SoT for apps (traceviz, drilldeck). The madp KB und
 - Catalog demos: pure Python; no `heapq` / `deque` / `bisect` / `itertools` as solvers
 - Stable case ids from the KB pilot (`cat-madp-b2-*`) stay stable
 - No REF PDF shipping; no GitHub remote required for local work
-- Pin stays green: `./scripts/smoke.sh` → `OK: algospec-mvp0`
+- Pin stays green: `./scripts/smoke.sh` → `OK: algospec-mvp1`
 
 ## Workflow
 
