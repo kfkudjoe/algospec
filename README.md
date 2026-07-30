@@ -5,10 +5,10 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 | Field | Value |
 |-------|--------|
 | Thesis | Formal process ontology + catalog patterns → CLIs for trace + drill |
-| MVP | **MVP4** — full B0 catalog 5×5 multi-band with B2 regression |
-| Version | **0.4.0** |
-| Pin | `OK: algospec-mvp4` |
-| Catalog | Python package reimplementation (apps depend on it) · **18 cats · 90 cases** (B0 5×25 + B2 13×65) |
+| MVP | **MVP5** — full B1 catalog 11×5 multi-band with B0/B2 regression |
+| Version | **0.5.0** |
+| Pin | `OK: algospec-mvp5` |
+| Catalog | Python package reimplementation (apps depend on it) · **29 cats · 145 cases** (B0 5×25 + B1 11×55 + B2 13×65) |
 | CLI primary | **traceviz** (`list` · `show` · `demo` · **`trace`**) · **drilldeck** (`list` · **`assert`**) |
 | Stack | Python ≥3.11 · catalog package dependency · offline · local git only |
 | Dual-write | product → KB **FORBIDDEN** · never ship REF PDFs |
@@ -18,8 +18,9 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 ```
 050-product-algospec/
   src/algospec/
-    catalog/          # Case/Category registry + B0 + B2 multi-band + cli_kinds
+    catalog/          # Case/Category registry + B0 + B1 + B2 multi-band + cli_kinds
       b0/             # 5 meta categories × 5 cases
+      b1/             # 11 structure categories × 5 cases
       b2/             # 13 pattern categories × 5 cases
     util/             # listnode · parse · heap helpers (not catalog.util)
     traceviz/         # list | show | demo | trace
@@ -28,17 +29,17 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
   tests/
 ```
 
-## Non-goals (MVP4)
+## Non-goals (MVP5)
 
 - Dual-write product → madp KB
 - Shipping REF PDFs
 - Interactive drill gameplay / scoring loops (assert-only)
-- B1 / B3 / B4 bands (later MVPs)
+- B3 / B4 bands (later MVPs)
 
 ## Smoke
 
 ```bash
-make smoke           # → OK: algospec-mvp4
+make smoke           # → OK: algospec-mvp5
 # or
 ./scripts/smoke.sh
 ```
@@ -57,7 +58,31 @@ traceviz demo cat-madp-b2-opposite-ends-predicate-meet
 traceviz trace cat-madp-b2-opposite-ends-predicate-meet -a 1,2,4,7,11 -t 9
 drilldeck assert cat-madp-b2-opposite-ends-predicate-meet -a 1,2,4,7,11 -t 9 -e true
 
-# MVP4 B0 samples (one per B0 category)
+# MVP5 B1 samples (one per B1 category)
+traceviz trace cat-madp-b1-index-scan-empty-unit -a 3,1,4,1,5,9,2,6,5,3,5,8
+drilldeck assert cat-madp-b1-index-scan-empty-unit -a 3,1,4,1,5,9,2,6,5,3,5,8 -e 9
+traceviz trace cat-madp-b1-reverse-singly-three-ptr -a 1,2,3,4
+drilldeck assert cat-madp-b1-reverse-singly-three-ptr -a 1,2,3,4 -e '[4, 3, 2, 1]'
+traceviz trace cat-madp-b1-lifo-fifo-order-oracle -a 1,2,3,4
+drilldeck assert cat-madp-b1-lifo-fifo-order-oracle -a 1,2,3,4 -e '[4, 3, 2, 1]'
+traceviz trace cat-madp-b1-set-as-map-true -a 1,2,1,3
+drilldeck assert cat-madp-b1-set-as-map-true -a 1,2,1,3 -e 3
+traceviz trace cat-madp-b1-bst-search-insert-shape -a 5,3,7,2,4
+drilldeck assert cat-madp-b1-bst-search-insert-shape -a 5,3,7,2,4 -e '[2, 3, 4, 5, 7]'
+traceviz trace cat-madp-b1-sift-down-extract-min -a 3,1,2
+drilldeck assert cat-madp-b1-sift-down-extract-min -a 3,1,2 -e '[1, 2, 3]'
+traceviz trace cat-madp-b1-adj-list-undirected-add-edge --lists '0,1|1,2'
+drilldeck assert cat-madp-b1-adj-list-undirected-add-edge --lists '0,1|1,2' -e 2
+traceviz trace cat-madp-b1-insert-path-end-flag --tokens apple,app
+drilldeck assert cat-madp-b1-insert-path-end-flag --tokens apple,app -e 2
+traceviz trace cat-madp-b1-make-set-find-naive -n 5
+drilldeck assert cat-madp-b1-make-set-find-naive -n 5 -e 4
+traceviz trace cat-madp-b1-row-major-flat-index -m '1,2,3;4,5,6'
+drilldeck assert cat-madp-b1-row-major-flat-index -m '1,2,3;4,5,6' -e '[1, 2, 3, 4, 5, 6]'
+traceviz trace cat-madp-b1-dual-write-mutator-template -a 3,5,2,7
+drilldeck assert cat-madp-b1-dual-write-mutator-template -a 3,5,2,7 -e 2
+
+# MVP4 B0 samples (one per B0 category — still green)
 traceviz trace cat-madp-b0-empty-domain-refuse -a 3,1,4,1,5
 drilldeck assert cat-madp-b0-empty-domain-refuse -a 3,1,4,1,5 -e 5
 traceviz trace cat-madp-b0-phase-shell-linear-scan -a 1,2,3,4
@@ -107,12 +132,14 @@ Apps import `algospec.catalog` only:
 - `list_categories()` / `get_category(category_id)`
 - `list_cases(category_id=None)` / `get_case(case_id)`
 - Cases expose `trace_fn` → `(result, list[TraceEvent])` and `input_kind` for CLI wire
-- Multi-band registry loads **B0 then B2** via importlib (soft-skip missing modules)
+- Multi-band registry loads **B0 then B1 then B2** via importlib (soft-skip missing modules)
 
 **B0 categories (5):** `problem-contract` · `process-machine` · `invariant-progress` · `resource-model` · `select-and-trace`.
+
+**B1 categories (11):** `array-string-adt` · `linked-list` · `stack-queue` · `hashmap-set` · `tree-struct` · `heap-pq` · `graph-struct` · `trie-struct` · `union-find-struct` · `matrix-as-grid` · `custom-ds`.
 
 **B2 categories (13):** `two-pointers` · `sliding-window` · `fast-slow` · `modified-binary-search` · `inplace-ll` · `merge-intervals` · `k-way-merge` · `cyclic-sort` · `knowing-what-to-track` · `bitwise` · `top-k` · `two-heaps` · `matrix`.
 
 List solvers take **value lists** (and ints); modules wire `Node` heads internally. CLI `list_*` kinds pass Python lists, not nodes.
 
-B0 adds CLI kinds `string_only` (`-s`) and `string_list` (`--tokens`). Bare string tokens (e.g. `linear-scan`) are valid assert expected values.
+B0/B1 add CLI kinds `string_only` (`-s`) and `string_list` (`--tokens`). Bare string tokens (e.g. `linear-scan`) are valid assert expected values.

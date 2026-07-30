@@ -19,13 +19,15 @@ fi
 source .venv/bin/activate
 python3 -m pip install -e ".[dev]" -q
 
-# Structural: multi-band totals 18 cats / 90 cases; B2 13/65; B0 5/25
-python3 -c "from algospec.catalog import list_cases, list_categories; assert len(list_categories())==18; assert len(list_cases())==90"
-python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B2'])==13; assert len([c for c in list_cases() if c.band=='B2'])==65"
+# Structural: multi-band totals 29 cats / 145 cases; B0 5/25; B1 11/55; B2 13/65
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len(list_categories())==29; assert len(list_cases())==145"
 python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B0'])==5; assert len([c for c in list_cases() if c.band=='B0'])==25"
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B1'])==11; assert len([c for c in list_cases() if c.band=='B1'])==55"
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B2'])==13; assert len([c for c in list_cases() if c.band=='B2'])==65"
 python3 -c "from algospec.catalog import list_cases; assert len(list_cases('two-pointers'))==5"
 python3 -m algospec.traceviz list | grep -q cat-madp-b2-
 python3 -m algospec.traceviz list | grep -q cat-madp-b0-
+python3 -m algospec.traceviz list | grep -q cat-madp-b1-
 python3 -m algospec.traceviz show cat-madp-b2-width-height-advance-cheaper-side | grep -q .
 python3 -m algospec.drilldeck --help
 
@@ -158,6 +160,63 @@ python3 -m algospec.traceviz trace cat-madp-b0-wrong-family-detect \
 python3 -m algospec.drilldeck assert cat-madp-b0-wrong-family-detect \
   -a 1,3,2 -e linear-scan | grep -q 'ASSERT PASS'
 
+# MVP5: 11 B1 pairs (trace TRACE end + assert ASSERT PASS) — one per B1 category
+# array-string-adt
+python3 -m algospec.traceviz trace cat-madp-b1-index-scan-empty-unit \
+  -a 3,1,4,1,5,9,2,6,5,3,5,8 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-index-scan-empty-unit \
+  -a 3,1,4,1,5,9,2,6,5,3,5,8 -e 9 | grep -q 'ASSERT PASS'
+# linked-list
+python3 -m algospec.traceviz trace cat-madp-b1-reverse-singly-three-ptr \
+  -a 1,2,3,4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-reverse-singly-three-ptr \
+  -a 1,2,3,4 -e '[4, 3, 2, 1]' | grep -q 'ASSERT PASS'
+# stack-queue
+python3 -m algospec.traceviz trace cat-madp-b1-lifo-fifo-order-oracle \
+  -a 1,2,3,4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-lifo-fifo-order-oracle \
+  -a 1,2,3,4 -e '[4, 3, 2, 1]' | grep -q 'ASSERT PASS'
+# hashmap-set
+python3 -m algospec.traceviz trace cat-madp-b1-set-as-map-true \
+  -a 1,2,1,3 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-set-as-map-true \
+  -a 1,2,1,3 -e 3 | grep -q 'ASSERT PASS'
+# tree-struct
+python3 -m algospec.traceviz trace cat-madp-b1-bst-search-insert-shape \
+  -a 5,3,7,2,4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-bst-search-insert-shape \
+  -a 5,3,7,2,4 -e '[2, 3, 4, 5, 7]' | grep -q 'ASSERT PASS'
+# heap-pq
+python3 -m algospec.traceviz trace cat-madp-b1-sift-down-extract-min \
+  -a 3,1,2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-sift-down-extract-min \
+  -a 3,1,2 -e '[1, 2, 3]' | grep -q 'ASSERT PASS'
+# graph-struct
+python3 -m algospec.traceviz trace cat-madp-b1-adj-list-undirected-add-edge \
+  --lists '0,1|1,2' | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-adj-list-undirected-add-edge \
+  --lists '0,1|1,2' -e 2 | grep -q 'ASSERT PASS'
+# trie-struct
+python3 -m algospec.traceviz trace cat-madp-b1-insert-path-end-flag \
+  --tokens apple,app | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-insert-path-end-flag \
+  --tokens apple,app -e 2 | grep -q 'ASSERT PASS'
+# union-find
+python3 -m algospec.traceviz trace cat-madp-b1-make-set-find-naive \
+  -n 5 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-make-set-find-naive \
+  -n 5 -e 4 | grep -q 'ASSERT PASS'
+# matrix-as-grid
+python3 -m algospec.traceviz trace cat-madp-b1-row-major-flat-index \
+  -m '1,2,3;4,5,6' | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-row-major-flat-index \
+  -m '1,2,3;4,5,6' -e '[1, 2, 3, 4, 5, 6]' | grep -q 'ASSERT PASS'
+# custom-ds
+python3 -m algospec.traceviz trace cat-madp-b1-dual-write-mutator-template \
+  -a 3,5,2,7 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b1-dual-write-mutator-template \
+  -a 3,5,2,7 -e 2 | grep -q 'ASSERT PASS'
+
 python3 -m pytest tests/ -q
 
-echo "OK: algospec-mvp4"
+echo "OK: algospec-mvp5"

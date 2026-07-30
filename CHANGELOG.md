@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.5.0] — 2026-07-30
+
+### Added
+
+- MVP5: full B1 catalog **11 categories × 5 cases = 55** with `trace_fn` + `demo` each
+- Multi-band registry: B0 then B1 then B2 → **29 categories · 145 cases** total
+- B1 modules under `catalog/b1/`: `array-string-adt` · `linked-list` · `stack-queue` ·
+  `hashmap-set` · `tree-struct` · `heap-pq` · `graph-struct` · `trie-struct` ·
+  `union-find-struct` · `matrix-as-grid` · `custom-ds`
+- Smoke: structural 29/145 + B0 5/25 + B1 11/55 + B2 13/65 + 11× B1 (trace+assert) samples
+- Pin: `OK: algospec-mvp5`
+
+### Kept
+
+- Full B0 5×25 and B2 13×65 regression (two-pointers pilot + category samples)
+
 ## [0.4.0] — 2026-07-30
 
 ### Added

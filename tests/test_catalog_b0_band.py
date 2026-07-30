@@ -51,10 +51,10 @@ def test_list_cases_b0_count_25():
         assert case.category_id in B0_CATEGORY_IDS
 
 
-def test_multi_band_totals_18_90():
-    """B0 (5×5) + B2 (13×5) = 18 categories · 90 cases."""
-    assert len(list_categories()) == 18
-    assert len(list_cases()) == 90
+def test_multi_band_totals_29_145():
+    """B0 (5×5) + B1 (11×5) + B2 (13×5) = 29 categories · 145 cases."""
+    assert len(list_categories()) == 29
+    assert len(list_cases()) == 145
 
 
 def test_every_b0_case_has_demo_trace_fn_and_known_kind():
