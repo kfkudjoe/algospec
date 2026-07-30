@@ -19,15 +19,17 @@ fi
 source .venv/bin/activate
 python3 -m pip install -e ".[dev]" -q
 
-# Structural: multi-band totals 29 cats / 145 cases; B0 5/25; B1 11/55; B2 13/65
-python3 -c "from algospec.catalog import list_cases, list_categories; assert len(list_categories())==29; assert len(list_cases())==145"
+# Structural: multi-band totals 40 cats / 200 cases; B0 5/25; B1 11/55; B2 13/65; B3 11/55
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len(list_categories())==40; assert len(list_cases())==200"
 python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B0'])==5; assert len([c for c in list_cases() if c.band=='B0'])==25"
 python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B1'])==11; assert len([c for c in list_cases() if c.band=='B1'])==55"
 python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B2'])==13; assert len([c for c in list_cases() if c.band=='B2'])==65"
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B3'])==11; assert len([c for c in list_cases() if c.band=='B3'])==55"
 python3 -c "from algospec.catalog import list_cases; assert len(list_cases('two-pointers'))==5"
 python3 -m algospec.traceviz list | grep -q cat-madp-b2-
 python3 -m algospec.traceviz list | grep -q cat-madp-b0-
 python3 -m algospec.traceviz list | grep -q cat-madp-b1-
+python3 -m algospec.traceviz list | grep -q cat-madp-b3-
 python3 -m algospec.traceviz show cat-madp-b2-width-height-advance-cheaper-side | grep -q .
 python3 -m algospec.drilldeck --help
 
@@ -217,6 +219,63 @@ python3 -m algospec.traceviz trace cat-madp-b1-dual-write-mutator-template \
 python3 -m algospec.drilldeck assert cat-madp-b1-dual-write-mutator-template \
   -a 3,5,2,7 -e 2 | grep -q 'ASSERT PASS'
 
+# MVP6: 11 B3 pairs (trace TRACE end + assert ASSERT PASS) — one per B3 category
+# recursion-fundamentals (factorial)
+python3 -m algospec.traceviz trace cat-madp-b3-base-case-before-recurse-guard \
+  -n 5 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-base-case-before-recurse-guard \
+  -n 5 -e 120 | grep -q 'ASSERT PASS'
+# tree-dfs (inorder BST)
+python3 -m algospec.traceviz trace cat-madp-b3-inorder-bst-sorted-emit \
+  -a 5,3,7,2,4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-inorder-bst-sorted-emit \
+  -a 5,3,7,2,4 -e '[2, 3, 4, 5, 7]' | grep -q 'ASSERT PASS'
+# tree-bfs (level order)
+python3 -m algospec.traceviz trace cat-madp-b3-level-order-list-queue-head \
+  -a 5,3,7,2,4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-level-order-list-queue-head \
+  -a 5,3,7,2,4 -e '[5, 3, 7, 2, 4]' | grep -q 'ASSERT PASS'
+# graph-dfs-bfs (adj DFS order)
+python3 -m algospec.traceviz trace cat-madp-b3-adj-dfs-visited-mark-enter \
+  --lists '0,1|1,2' | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-adj-dfs-visited-mark-enter \
+  --lists '0,1|1,2' -e '[0, 1, 2]' | grep -q 'ASSERT PASS'
+# backtracking (perms count)
+python3 -m algospec.traceviz trace cat-madp-b3-choose-explore-unchoose-template \
+  -a 1,2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-choose-explore-unchoose-template \
+  -a 1,2 -e 2 | grep -q 'ASSERT PASS'
+# topological-sort (Kahn)
+python3 -m algospec.traceviz trace cat-madp-b3-kahn-indegree-zero-queue \
+  --lists '0,1|1,2' | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-kahn-indegree-zero-queue \
+  --lists '0,1|1,2' -e '[0, 1, 2]' | grep -q 'ASSERT PASS'
+# divide-conquer-recurse (mergesort)
+python3 -m algospec.traceviz trace cat-madp-b3-split-mid-conquer-merge-shell \
+  -a 3,1,2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-split-mid-conquer-merge-shell \
+  -a 3,1,2 -e '[1, 2, 3]' | grep -q 'ASSERT PASS'
+# combinatorics-perms (count)
+python3 -m algospec.traceviz trace cat-madp-b3-swap-fix-perms-backtrack \
+  -a 1,2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-swap-fix-perms-backtrack \
+  -a 1,2 -e 2 | grep -q 'ASSERT PASS'
+# combinatorics-combs
+python3 -m algospec.traceviz trace cat-madp-b3-start-index-choose-k-recurse \
+  -a 1,2,3 -k 2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-start-index-choose-k-recurse \
+  -a 1,2,3 -k 2 -e 3 | grep -q 'ASSERT PASS'
+# combinatorics-subsets (power set)
+python3 -m algospec.traceviz trace cat-madp-b3-include-exclude-power-set-dfs \
+  -a 1,2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-include-exclude-power-set-dfs \
+  -a 1,2 -e '[[1, 2], [1], [2], []]' | grep -q 'ASSERT PASS'
+# combinatorics-partitions (count)
+python3 -m algospec.traceviz trace cat-madp-b3-partition-count-only-no-list \
+  -n 4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b3-partition-count-only-no-list \
+  -n 4 -e 5 | grep -q 'ASSERT PASS'
+
 python3 -m pytest tests/ -q
 
-echo "OK: algospec-mvp5"
+echo "OK: algospec-mvp6"
