@@ -5,6 +5,7 @@ Canonical forms:
   None → none
   int → decimal str
   float → format(x, ".10g")
+  str → the string itself (no quotes) for simple tokens
   list → "[" + ", ".join(canon(el)) + "]"  (recursive; nested lists OK)
 
 True is not equal to 1 (canon strings differ).
@@ -12,11 +13,14 @@ True is not equal to 1 (canon strings differ).
 
 from __future__ import annotations
 
+import re
 from typing import Any
+
+_BARE_STR = re.compile(r"^[A-Za-z0-9_\-]+$")
 
 
 def _parse_atom(s: str) -> Any:
-    """Parse a non-list expected token (none/bool/int/float)."""
+    """Parse a non-list expected token (none/bool/int/float/str)."""
     low = s.lower()
     if low in ("none", "null"):
         return None
@@ -28,11 +32,15 @@ def _parse_atom(s: str) -> Any:
         return int(s, 10)
     except ValueError:
         pass
-    if any(c in s for c in (".", "e", "E")):
+    # Float only when token looks numeric (digit/sign lead); bare words like
+    # "linear-scan" contain letter e but are not floats.
+    if any(c in s for c in (".", "e", "E")) and s[0] in "0123456789+-.":
         try:
             return float(s)
-        except ValueError as exc:
-            raise ValueError(f"invalid expected value: {s!r}") from exc
+        except ValueError:
+            pass
+    if _BARE_STR.fullmatch(s):
+        return s
     raise ValueError(f"invalid expected value: {s!r}")
 
 
@@ -70,8 +78,9 @@ def parse_expected(raw: str) -> Any:
     2. true/false/True/False only → bool
     3. base-10 integer → int
     4. float if raw has ``.`` or ``e``/``E`` (after int fails)
-    5. list form starting with ``[`` (recursive)
-    6. else ValueError
+    5. list form starting with ``[`` (recursive; atoms may be bare str)
+    6. bare ``[A-Za-z0-9_\\-]+`` → str
+    7. else ValueError
     """
     s = raw.strip()
     if not s:
@@ -98,6 +107,8 @@ def canon(value: Any) -> str:
         return format(value, ".10g")
     if isinstance(value, int):
         return str(value)
+    if isinstance(value, str):
+        return value
     if isinstance(value, list):
         return "[" + ", ".join(canon(x) for x in value) + "]"
     raise TypeError(f"unsupported oracle type: {type(value).__name__}")

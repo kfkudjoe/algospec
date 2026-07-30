@@ -19,10 +19,13 @@ fi
 source .venv/bin/activate
 python3 -m pip install -e ".[dev]" -q
 
-# Structural: B2 band 13 categories / 65 cases
-python3 -c "from algospec.catalog import list_cases, list_categories; assert len(list_categories())==13; assert len(list_cases())==65"
+# Structural: multi-band totals 18 cats / 90 cases; B2 13/65; B0 5/25
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len(list_categories())==18; assert len(list_cases())==90"
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B2'])==13; assert len([c for c in list_cases() if c.band=='B2'])==65"
+python3 -c "from algospec.catalog import list_cases, list_categories; assert len([c for c in list_categories() if c.band=='B0'])==5; assert len([c for c in list_cases() if c.band=='B0'])==25"
 python3 -c "from algospec.catalog import list_cases; assert len(list_cases('two-pointers'))==5"
 python3 -m algospec.traceviz list | grep -q cat-madp-b2-
+python3 -m algospec.traceviz list | grep -q cat-madp-b0-
 python3 -m algospec.traceviz show cat-madp-b2-width-height-advance-cheaper-side | grep -q .
 python3 -m algospec.drilldeck --help
 
@@ -128,6 +131,33 @@ python3 -m algospec.traceviz trace cat-madp-b2-spiral-layer-bounds-contract \
 python3 -m algospec.drilldeck assert cat-madp-b2-spiral-layer-bounds-contract \
   -m '1,2,3;4,5,6;7,8,9' -e '[1, 2, 3, 6, 9, 8, 7, 4, 5]' | grep -q 'ASSERT PASS'
 
+# MVP4: 5 B0 pairs (trace TRACE end + assert ASSERT PASS) — one per B0 category
+# problem-contract
+python3 -m algospec.traceviz trace cat-madp-b0-empty-domain-refuse \
+  -a 3,1,4,1,5 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b0-empty-domain-refuse \
+  -a 3,1,4,1,5 -e 5 | grep -q 'ASSERT PASS'
+# process-machine
+python3 -m algospec.traceviz trace cat-madp-b0-phase-shell-linear-scan \
+  -a 1,2,3,4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b0-phase-shell-linear-scan \
+  -a 1,2,3,4 -e 10 | grep -q 'ASSERT PASS'
+# invariant-progress
+python3 -m algospec.traceviz trace cat-madp-b0-prefix-max-invariant \
+  -a 2,5,1,8,4 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b0-prefix-max-invariant \
+  -a 2,5,1,8,4 -e '[2, 5, 5, 8, 8]' | grep -q 'ASSERT PASS'
+# resource-model
+python3 -m algospec.traceviz trace cat-madp-b0-worst-case-honesty \
+  -n 5 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b0-worst-case-honesty \
+  -n 5 -e 5 | grep -q 'ASSERT PASS'
+# select-and-trace
+python3 -m algospec.traceviz trace cat-madp-b0-wrong-family-detect \
+  -a 1,3,2 | grep -q 'TRACE end'
+python3 -m algospec.drilldeck assert cat-madp-b0-wrong-family-detect \
+  -a 1,3,2 -e linear-scan | grep -q 'ASSERT PASS'
+
 python3 -m pytest tests/ -q
 
-echo "OK: algospec-mvp3"
+echo "OK: algospec-mvp4"

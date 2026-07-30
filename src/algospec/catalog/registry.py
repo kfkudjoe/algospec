@@ -1,6 +1,6 @@
 """In-memory catalog registry: categories and cases.
 
-Loads B2 modules via importlib. Missing modules are soft-skipped
+Loads B0 then B2 modules via importlib. Missing modules are soft-skipped
 (ModuleNotFoundError) so foundation lands before category packs.
 """
 
@@ -9,6 +9,14 @@ from __future__ import annotations
 import importlib
 
 from algospec.catalog.models import Case, Category
+
+B0_MODULES = [
+    "problem_contract",
+    "process_machine",
+    "invariant_progress",
+    "resource_model",
+    "select_and_trace",
+]
 
 B2_MODULES = [
     "two_pointers",
@@ -30,10 +38,10 @@ _CATEGORIES: dict[str, Category] = {}
 _CASES: dict[str, Case] = {}
 
 
-def _load_b2() -> None:
-    for name in B2_MODULES:
+def _load_band(band: str, modules: list[str]) -> None:
+    for name in modules:
         try:
-            mod = importlib.import_module(f"algospec.catalog.b2.{name}")
+            mod = importlib.import_module(f"algospec.catalog.{band}.{name}")
         except ModuleNotFoundError:
             continue
         cat: Category = mod.CATEGORY
@@ -42,7 +50,12 @@ def _load_b2() -> None:
             _CASES[c.id] = c
 
 
-_load_b2()
+def _load_all() -> None:
+    _load_band("b0", B0_MODULES)
+    _load_band("b2", B2_MODULES)
+
+
+_load_all()
 
 
 def list_categories() -> list[Category]:
