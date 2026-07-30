@@ -1,4 +1,4 @@
-"""Catalog domain models: Case and Category."""
+"""Catalog domain models: Case, Category, TraceEvent."""
 
 from __future__ import annotations
 
@@ -8,8 +8,17 @@ from typing import Any
 
 
 @dataclass(frozen=True)
+class TraceEvent:
+    """One step of an algorithm execution trace."""
+
+    step: int
+    state: dict[str, Any]
+    note: str = ""
+
+
+@dataclass(frozen=True)
 class Case:
-    """A single pattern case with optional pure-Python demo."""
+    """A single pattern case with optional pure-Python demo and stepper."""
 
     id: str
     band: str
@@ -20,6 +29,8 @@ class Case:
     problem: str
     steps: list[str]
     demo: Callable[..., Any] | None = None
+    # Returns (algorithm_result, ordered events). Must match solver on same inputs.
+    trace_fn: Callable[..., tuple[Any, list[TraceEvent]]] | None = None
 
 
 @dataclass(frozen=True)

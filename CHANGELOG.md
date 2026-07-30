@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.1.0] — 2026-07-30
+
+### Added
+
+- MVP1: execution traces for two-pointers pilot (5 cases)
+- `TraceEvent` model + `Case.trace_fn` steppers on all pilot cases
+- `traceviz trace` subcommand with fixed TRACE block markers
+  (`TRACE case=` · step table · `result` · `TRACE end`)
+- Flags: `-a/--array`, `-H/--heights`, `-t/--target`, `--keep`, `--pred`
+- Default case_id for `trace`: opposite-ends predicate meet
+- Non-TTY missing required flags → exit 2 (no hang)
+- Smoke pin: `OK: algospec-mvp1`
+
 ## [0.0.1] — 2026-07-30
 
 ### Added

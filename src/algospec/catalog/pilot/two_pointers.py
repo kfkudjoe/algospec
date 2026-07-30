@@ -7,7 +7,9 @@ Solvers ban: no heapq / deque / bisect / itertools as solvers.
 
 from __future__ import annotations
 
-from algospec.catalog.models import Case, Category
+from typing import Any, Callable
+
+from algospec.catalog.models import Case, Category, TraceEvent
 
 # ---------------------------------------------------------------------------
 # Pure-Python demos (hand-rolled two-pointer process)
@@ -93,6 +95,314 @@ def max_container_area(h: list[int]) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Named predicates for CLI / steppers
+# ---------------------------------------------------------------------------
+
+PREDICATES: dict[str, Callable[[int], bool]] = {
+    "even": lambda x: x % 2 == 0,
+    "odd": lambda x: x % 2 != 0,
+    "nonzero": lambda x: x != 0,
+    "positive": lambda x: x > 0,
+}
+
+
+def _resolve_pred(name: str | Callable[[int], bool]) -> Callable[[int], bool]:
+    if callable(name) and not isinstance(name, str):
+        return name
+    key = str(name)
+    if key not in PREDICATES:
+        raise ValueError(
+            f"unknown predicate {key!r}; choose one of {sorted(PREDICATES)}"
+        )
+    return PREDICATES[key]
+
+
+# ---------------------------------------------------------------------------
+# Trace steppers (copy-on-mutate; result must match solvers)
+# ---------------------------------------------------------------------------
+
+
+def trace_has_pair_sum(
+    a: list[int], target: int
+) -> tuple[bool, list[TraceEvent]]:
+    """Step through opposite-ends pair-sum search."""
+    events: list[TraceEvent] = []
+    n = len(a)
+    if n < 2:
+        events.append(TraceEvent(0, {"L": 0, "R": n - 1, "aL": None, "aR": None, "sum": None}, "n<2 → absent"))
+        return False, events
+    L, R = 0, n - 1
+    step = 0
+    s = a[L] + a[R]
+    events.append(
+        TraceEvent(step, {"L": L, "R": R, "aL": a[L], "aR": a[R], "sum": s}, "init")
+    )
+    while L < R:
+        s = a[L] + a[R]
+        if s == target:
+            step += 1
+            events.append(
+                TraceEvent(
+                    step,
+                    {"L": L, "R": R, "aL": a[L], "aR": a[R], "sum": s},
+                    "sum==target → found",
+                )
+            )
+            return True, events
+        if s < target:
+            note = "sum<target → L+=1"
+            L += 1
+        else:
+            note = "sum>target → R-=1"
+            R -= 1
+        step += 1
+        if L < R:
+            s2 = a[L] + a[R]
+            events.append(
+                TraceEvent(
+                    step,
+                    {"L": L, "R": R, "aL": a[L], "aR": a[R], "sum": s2},
+                    note,
+                )
+            )
+        else:
+            events.append(
+                TraceEvent(
+                    step,
+                    {"L": L, "R": R, "aL": None, "aR": None, "sum": None},
+                    note + "; L>=R → absent",
+                )
+            )
+            return False, events
+    return False, events
+
+
+def trace_closest_pair_sum(
+    a: list[int], target: int
+) -> tuple[int | None, list[TraceEvent]]:
+    """Step through closest pair-sum shrink bounds."""
+    events: list[TraceEvent] = []
+    n = len(a)
+    if n < 2:
+        events.append(
+            TraceEvent(
+                0,
+                {"L": 0, "R": n - 1, "aL": None, "aR": None, "sum": None, "best": None},
+                "n<2 → None",
+            )
+        )
+        return None, events
+    L, R = 0, n - 1
+    best_sum = a[L] + a[R]
+    best_diff = abs(best_sum - target)
+    step = 0
+    events.append(
+        TraceEvent(
+            step,
+            {
+                "L": L,
+                "R": R,
+                "aL": a[L],
+                "aR": a[R],
+                "sum": best_sum,
+                "best": best_sum,
+            },
+            "init",
+        )
+    )
+    while L < R:
+        s = a[L] + a[R]
+        d = abs(s - target)
+        note_parts: list[str] = []
+        if d < best_diff:
+            best_diff = d
+            best_sum = s
+            note_parts.append("update best")
+        if s < target:
+            note_parts.append("s<target → L+=1")
+            L += 1
+        elif s > target:
+            note_parts.append("s>target → R-=1")
+            R -= 1
+        else:
+            step += 1
+            events.append(
+                TraceEvent(
+                    step,
+                    {
+                        "L": L,
+                        "R": R,
+                        "aL": a[L],
+                        "aR": a[R],
+                        "sum": s,
+                        "best": s,
+                    },
+                    "exact",
+                )
+            )
+            return s, events
+        step += 1
+        if L < R:
+            s2 = a[L] + a[R]
+            events.append(
+                TraceEvent(
+                    step,
+                    {
+                        "L": L,
+                        "R": R,
+                        "aL": a[L],
+                        "aR": a[R],
+                        "sum": s2,
+                        "best": best_sum,
+                    },
+                    " · ".join(note_parts) if note_parts else "shrink",
+                )
+            )
+        else:
+            events.append(
+                TraceEvent(
+                    step,
+                    {
+                        "L": L,
+                        "R": R,
+                        "aL": None,
+                        "aR": None,
+                        "sum": None,
+                        "best": best_sum,
+                    },
+                    " · ".join(note_parts) + "; done" if note_parts else "done",
+                )
+            )
+            break
+    return best_sum, events
+
+
+def trace_compact_keep(
+    a: list[int], keep: str | Callable[[int], bool]
+) -> tuple[int, list[TraceEvent]]:
+    """Step through same-direction compact; operates on a copy."""
+    pred = _resolve_pred(keep)
+    buf = list(a)
+    events: list[TraceEvent] = []
+    w = 0
+    step = 0
+    events.append(
+        TraceEvent(step, {"r": None, "w": w, "val": None, "a": list(buf)}, "init")
+    )
+    for r in range(len(buf)):
+        val = buf[r]
+        if pred(val):
+            buf[w] = val
+            w += 1
+            note = "keep"
+        else:
+            note = "skip"
+        step += 1
+        events.append(
+            TraceEvent(step, {"r": r, "w": w, "val": val, "a": list(buf)}, note)
+        )
+    return w, events
+
+
+def trace_partition_pred(
+    a: list[int], pred: str | Callable[[int], bool]
+) -> tuple[int, list[TraceEvent]]:
+    """Step through partition-swap; operates on a copy."""
+    p = _resolve_pred(pred)
+    buf = list(a)
+    events: list[TraceEvent] = []
+    b = 0
+    step = 0
+    events.append(
+        TraceEvent(step, {"i": None, "b": b, "val": None, "a": list(buf)}, "init")
+    )
+    for i in range(len(buf)):
+        val = buf[i]
+        if p(val):
+            buf[b], buf[i] = buf[i], buf[b]
+            b += 1
+            note = "swap+b+=1"
+        else:
+            note = "no-swap"
+        step += 1
+        events.append(
+            TraceEvent(step, {"i": i, "b": b, "val": val, "a": list(buf)}, note)
+        )
+    return b, events
+
+
+def trace_max_container_area(h: list[int]) -> tuple[int, list[TraceEvent]]:
+    """Step through width-height cheaper-side advance."""
+    events: list[TraceEvent] = []
+    n = len(h)
+    if n < 2:
+        events.append(
+            TraceEvent(
+                0,
+                {
+                    "L": 0,
+                    "R": n - 1,
+                    "hL": None,
+                    "hR": None,
+                    "width": None,
+                    "area": None,
+                    "best": 0,
+                },
+                "n<2 → 0",
+            )
+        )
+        return 0, events
+    L, R = 0, n - 1
+    best = 0
+    step = 0
+    events.append(
+        TraceEvent(
+            step,
+            {
+                "L": L,
+                "R": R,
+                "hL": h[L],
+                "hR": h[R],
+                "width": R - L,
+                "area": None,
+                "best": best,
+            },
+            "init",
+        )
+    )
+    while L < R:
+        width = R - L
+        if h[L] <= h[R]:
+            area = h[L] * width
+            note = "advance L"
+            L += 1
+        else:
+            area = h[R] * width
+            note = "advance R"
+            R -= 1
+        if area > best:
+            best = area
+            note = f"{note} · update best"
+        step += 1
+        events.append(
+            TraceEvent(
+                step,
+                {
+                    "L": L,
+                    "R": R,
+                    "hL": h[L] if L < n else None,
+                    "hR": h[R] if R >= 0 else None,
+                    "width": width,
+                    "area": area,
+                    "best": best,
+                },
+                note,
+            )
+        )
+    return best, events
+
+
+# ---------------------------------------------------------------------------
 # Fixture demos (no-arg callables for CLI / smoke)
 # ---------------------------------------------------------------------------
 
@@ -170,6 +480,7 @@ CASES: list[Case] = [
             "Invariant: unexamined candidates lie only in (L, R)",
         ],
         demo=demo_has_pair_sum,
+        trace_fn=trace_has_pair_sum,
     ),
     Case(
         id="cat-madp-b2-sorted-pair-sum-shrink-bounds",
@@ -190,6 +501,7 @@ CASES: list[Case] = [
             "Bound: each iteration shrinks; O(n) steps",
         ],
         demo=demo_closest_pair_sum,
+        trace_fn=trace_closest_pair_sum,
     ),
     Case(
         id="cat-madp-b2-same-direction-read-write-cursors",
@@ -210,6 +522,7 @@ CASES: list[Case] = [
             "Invariant: a[:w] is compact of examined kept set",
         ],
         demo=demo_compact_keep,
+        trace_fn=trace_compact_keep,
     ),
     Case(
         id="cat-madp-b2-partition-swap-two-boundary",
@@ -230,6 +543,7 @@ CASES: list[Case] = [
             "Invariant: a[:b] true, a[b:i] false, a[i:] unexamined",
         ],
         demo=demo_partition_pred,
+        trace_fn=trace_partition_pred,
     ),
     Case(
         id="cat-madp-b2-width-height-advance-cheaper-side",
@@ -250,6 +564,7 @@ CASES: list[Case] = [
             "Return best",
         ],
         demo=demo_max_container_area,
+        trace_fn=trace_max_container_area,
     ),
 ]
 

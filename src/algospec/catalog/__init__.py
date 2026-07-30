@@ -8,11 +8,11 @@ Never dual-write product content back into the KB. Never ship REF PDFs.
 
 Public API
 ----------
-- models: Case, Category
+- models: Case, Category, TraceEvent
 - registry: list_categories, get_category, list_cases, get_case
 """
 
-from algospec.catalog.models import Case, Category
+from algospec.catalog.models import Case, Category, TraceEvent
 from algospec.catalog.registry import (
     get_case,
     get_category,
@@ -23,6 +23,7 @@ from algospec.catalog.registry import (
 __all__ = [
     "Case",
     "Category",
+    "TraceEvent",
     "list_categories",
     "get_category",
     "list_cases",

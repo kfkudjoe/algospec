@@ -5,10 +5,11 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 | Field | Value |
 |-------|--------|
 | Thesis | Formal process ontology + catalog patterns → CLIs for trace + drill |
-| MVP | **MVP0** scaffold |
-| Pin | `OK: algospec-mvp0` |
+| MVP | **MVP1** — execution traces for two-pointers pilot |
+| Version | **0.1.0** |
+| Pin | `OK: algospec-mvp1` |
 | Catalog | Python package reimplementation (apps depend on it) · pilot **two-pointers** only |
-| CLI primary | **traceviz** first; drilldeck stub |
+| CLI primary | **traceviz** (`list` · `show` · `demo` · **`trace`**) · drilldeck stub |
 | Stack | Python ≥3.11 · catalog package dependency · offline · local git only |
 | Dual-write | product → KB **FORBIDDEN** · never ship REF PDFs |
 
@@ -17,14 +18,14 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 ```
 050-product-algospec/
   src/algospec/
-    catalog/          # Case/Category registry + pilot two-pointers
-    traceviz/         # list | show | demo
-    drilldeck/        # MVP0 stub
+    catalog/          # Case/Category registry + pilot two-pointers (+ trace_fn)
+    traceviz/         # list | show | demo | trace
+    drilldeck/        # MVP0 stub (drills arrive MVP2)
   scripts/smoke.sh
   tests/
 ```
 
-## Non-goals (MVP0)
+## Non-goals (MVP1)
 
 - Dual-write product → madp KB
 - Shipping REF PDFs
@@ -34,7 +35,7 @@ Formal process ontology + catalog patterns → CLIs for **trace** (traceviz) and
 ## Smoke
 
 ```bash
-make smoke           # → OK: algospec-mvp0
+make smoke           # → OK: algospec-mvp1
 # or
 ./scripts/smoke.sh
 ```
@@ -48,8 +49,19 @@ pip install -e ".[dev]"
 traceviz list
 traceviz show cat-madp-b2-width-height-advance-cheaper-side
 traceviz demo cat-madp-b2-opposite-ends-predicate-meet
+
+# MVP1: run steppers and print fixed TRACE blocks
+traceviz trace cat-madp-b2-opposite-ends-predicate-meet -a 1,2,4,7,11 -t 9
+traceviz trace -a 1,2,4,7,11 -t 9   # default case_id = opposite-ends
+traceviz trace cat-madp-b2-width-height-advance-cheaper-side -H 1,8,6,2,5,4,8,3,7
+traceviz trace cat-madp-b2-same-direction-read-write-cursors -a 1,2,3,4,5,6 --keep even
+traceviz trace cat-madp-b2-partition-swap-two-boundary -a 3,1,4,1,5,9,2,6 --pred even
+traceviz trace cat-madp-b2-sorted-pair-sum-shrink-bounds -a 1,2,4,7,11 -t 10
+
 drilldeck --help
 ```
+
+Trace stdout always includes markers `TRACE case=…`, `result …`, and `TRACE end`.
 
 ## Catalog contract
 
@@ -57,5 +69,6 @@ Apps import `algospec.catalog` only:
 
 - `list_categories()` / `get_category(category_id)`
 - `list_cases(category_id=None)` / `get_case(case_id)`
+- Pilot cases expose `trace_fn` → `(result, list[TraceEvent])`
 
 Pilot category: `two-pointers` · package id `cat-index-madp-b2-two-pointers`.
